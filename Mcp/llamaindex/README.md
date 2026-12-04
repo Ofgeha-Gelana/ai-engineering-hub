@@ -20,12 +20,10 @@ For the demo, the repo includes a small **MCP server over SQLite** with two tool
 
 ## 🏗️ Architecture
 
-![Architecture of the 100% local and private MCP client](assets/architecture.png)
-
-<sub>Diagram: [Daily Dose of Data Science](https://join.dailydoseofds.com). The diagram shows DeepSeek-R1, but this repo uses **Gemma 4**; any Ollama model with tool support works.</sub>
+![Architecture of the 100% local and private MCP client](assets/architecture.svg)
 
 <details>
-<summary><b>Same flow as a Mermaid diagram, with this repo's exact stack</b></summary>
+<summary><b>Same flow as a Mermaid diagram</b></summary>
 
 ```mermaid
 flowchart LR
@@ -229,4 +227,4 @@ The demo tools run **raw SQL written by the LLM**. That's fine for a local demo 
 
 ## 🙏 Acknowledgements
 
-The architecture and the diagram come from the *"100% local and private MCP client"* idea by [Daily Dose of Data Science](https://join.dailydoseofds.com). This version uses Gemma 4 through Ollama and the `mcp` 2.x SDK.
+Inspired by the *"100% local and private MCP client"* idea from [Daily Dose of Data Science](https://join.dailydoseofds.com). This version uses Gemma 4 through Ollama and the `mcp` 2.x SDK.
