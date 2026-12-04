@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.pyc
+
+# Virtual environment
+.venv/
+
+# Local SQLite database (demo data)
+*.db
+
+# Environment variables / secrets
+.env
+
+# Claude Code local settings
+.claude/settings.local.json
