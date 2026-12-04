@@ -1,4 +1,5 @@
 import sqlite3
+import sys
 from pathlib import Path
 
 from mcp.server.mcpserver import MCPServer   # mcp 2.x name for what was FastMCP in 1.x
@@ -31,7 +32,7 @@ def add_data(query: str) -> bool:
             conn.commit()                        # save it to disk
         return True
     except sqlite3.Error as e:                   # bad SQL shouldn't crash the server
-        print(f"add_data failed: {e}")
+        print(f"add_data failed: {e}", file=sys.stderr)   # stdout is reserved for MCP in stdio mode
         return False
 
 
@@ -45,7 +46,7 @@ def read_data(query: str = "SELECT * FROM people") -> list[dict]:
             rows = conn.execute(query).fetchall()
             return [dict(row) for row in rows]     # e.g. [{'id': 1, 'name': 'Ana', 'age': 30, ...}]
     except sqlite3.Error as e:
-        print(f"read_data failed: {e}")
+        print(f"read_data failed: {e}", file=sys.stderr)
         return []
 
 
