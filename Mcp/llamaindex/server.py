@@ -1,8 +1,10 @@
 import sqlite3
+from pathlib import Path
+
 from mcp.server.mcpserver import MCPServer   # mcp 2.x name for what was FastMCP in 1.x
 
 mcp = MCPServer("sqlite-demo")
-DB_PATH = "demo.db"
+DB_PATH = Path(__file__).parent / "demo.db"   # next to this file, whatever the cwd
 
 
 def init_db():
