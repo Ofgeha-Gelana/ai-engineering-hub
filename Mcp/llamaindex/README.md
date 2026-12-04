@@ -20,6 +20,13 @@ For the demo, the repo includes a small **MCP server over SQLite** with two tool
 
 ## 🏗️ Architecture
 
+![Architecture of the 100% local and private MCP client](assets/architecture.png)
+
+<sub>Diagram: [Daily Dose of Data Science](https://join.dailydoseofds.com). The diagram shows DeepSeek-R1, but this repo uses **Gemma 4**; any Ollama model with tool support works.</sub>
+
+<details>
+<summary><b>Same flow as a Mermaid diagram, with this repo's exact stack</b></summary>
+
 ```mermaid
 flowchart LR
     Dev["👩‍💻 Developer"]
@@ -47,6 +54,8 @@ flowchart LR
     Ctx -.-> Agent
     Agent -- "Response" --> Dev
 ```
+
+</details>
 
 ### How a request flows
 
@@ -177,6 +186,7 @@ llm = OpenAILike(model="qwen/qwen3-8b", api_base="http://localhost:1234/v1", ...
 
 ```text
 .
+├── assets/          # Images used in this README
 ├── server.py        # MCP server: SQLite + add_data / read_data tools over SSE
 ├── client.py        # MCP client: LlamaIndex agent + local LLM + chat loop
 ├── pyproject.toml   # Dependencies (managed by uv)
@@ -210,4 +220,4 @@ The demo tools run **raw SQL written by the LLM**. That's fine for a local demo 
 
 ## 🙏 Acknowledgements
 
-The architecture is based on the *"100% local and private MCP client"* idea from [Daily Dose of Data Science](https://join.dailydoseofds.com). This version uses Gemma 4 through Ollama and the `mcp` 2.x SDK.
+The architecture and the diagram come from the *"100% local and private MCP client"* idea by [Daily Dose of Data Science](https://join.dailydoseofds.com). This version uses Gemma 4 through Ollama and the `mcp` 2.x SDK.
