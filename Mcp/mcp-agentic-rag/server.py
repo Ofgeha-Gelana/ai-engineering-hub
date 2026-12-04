@@ -38,7 +38,8 @@ def search_knowledge_base(query: str, limit: int = 3) -> list[dict]:
 def web_search(query: str, limit: int = 5) -> list[dict]:
     """Search the web (Google) for current events or anything outside the
     local knowledge base. Use this when search_knowledge_base has no relevant results."""
-    url = f"https://www.google.com/search?q={quote_plus(query)}&brd_json=1"  # brd_json=1 -> parsed JSON
+    # brd_json=1 -> parsed JSON; gl/hl pin country and language (proxy locations vary per request)
+    url = f"https://www.google.com/search?q={quote_plus(query)}&brd_json=1&gl=us&hl=en"
     try:
         resp = requests.post(
             "https://api.brightdata.com/request",
