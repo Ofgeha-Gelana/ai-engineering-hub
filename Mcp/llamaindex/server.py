@@ -52,4 +52,6 @@ def read_data(query: str = "SELECT * FROM people") -> list[dict]:
 
 if __name__ == "__main__":
     init_db()
-    mcp.run(transport="sse")   # serves at http://127.0.0.1:8000/sse
+    # `python server.py`          -> SSE server at http://127.0.0.1:8000/sse (for any client)
+    # `python server.py --stdio`  -> stdio mode, used when client.py launches the server itself
+    mcp.run(transport="stdio" if "--stdio" in sys.argv else "sse")
