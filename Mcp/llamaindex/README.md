@@ -37,7 +37,7 @@ flowchart LR
         Ctx["📄 Context<br/>(chat memory)"]
     end
 
-    subgraph Server["🗄️ MCP Server (SSE)"]
+    subgraph Server["🗄️ MCP Server (stdio or SSE)"]
         Add["add_data"]
         Read["read_data"]
     end
@@ -62,7 +62,7 @@ flowchart LR
 | Step | What happens |
 |:---:|---|
 | **1. Query** | You type a message, for example *"Who is older than 28?"* |
-| **2. Connect** | The client opens an SSE connection to the MCP server. |
+| **2. Connect** | The client starts the MCP server and connects over stdio, or connects to a running server over SSE. |
 | **3. Get tools info** | The server returns its tools, with names, descriptions and input schemas. LlamaIndex converts them into tools the LLM can call. |
 | **4. Call tool** | Gemma replies with a **tool call** instead of text, for example `read_data(query="SELECT ... WHERE age > 28")`. |
 | **5. Execute** | The MCP server runs the SQL against SQLite and returns the rows. |
@@ -105,27 +105,32 @@ uv sync
 ollama pull gemma4:e4b
 ```
 
-### 3. Start the MCP server (terminal 1)
+### 3. Run it: one command
 
 ```bash
-uv run python server.py
-```
-```
-INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+uv run client.py
 ```
 
-### 4. Start the client (terminal 2)
+That's all. The client **launches the MCP server for you** as a background process and talks to it over **stdio**, MCP's standard-input/standard-output transport. When you quit the client, the server stops too.
+
+<details>
+<summary><b>Prefer to run the server separately? (SSE mode)</b></summary>
+
+Run the server as a standalone HTTP server so other clients can connect to it too:
 
 ```bash
-uv run python client.py
+uv run server.py                                # terminal 1: serves http://127.0.0.1:8000/sse
+uv run client.py http://127.0.0.1:8000/sse      # terminal 2
 ```
+
+</details>
 
 ---
 
 ## 💬 Example session
 
 ```text
-Connecting to MCP server at http://127.0.0.1:8000/sse
+Connecting to MCP server: .venv/bin/python server.py --stdio
 🔧 add_data: Add a record to the people table using an SQL INSERT query.
 🔧 read_data: Read records from the people table using an SQL SELECT query.
 
@@ -150,10 +155,14 @@ Type `exit` or press `Ctrl+D` to quit.
 
 ## 🔌 Connect to any MCP server
 
-The client isn't tied to the demo server. Pass any SSE server URL as the first argument:
+The client isn't tied to the demo server. Pass any MCP server as the first argument, either a **URL** (SSE) or a **command** to launch (stdio):
 
 ```bash
-uv run python client.py http://localhost:9000/sse
+# A running server, by URL
+uv run client.py http://localhost:9000/sse
+
+# Any stdio server, launched by the client (example: the official filesystem server)
+uv run client.py "npx -y @modelcontextprotocol/server-filesystem $HOME/Documents"
 ```
 
 The client loads that server's tools and Gemma starts using them. You don't need to change any code.
@@ -187,13 +196,13 @@ llm = OpenAILike(model="qwen/qwen3-8b", api_base="http://localhost:1234/v1", ...
 ```text
 .
 ├── assets/          # Images used in this README
-├── server.py        # MCP server: SQLite + add_data / read_data tools over SSE
-├── client.py        # MCP client: LlamaIndex agent + local LLM + chat loop
+├── server.py        # MCP server: SQLite + add_data / read_data tools (stdio or SSE)
+├── client.py        # MCP client: LlamaIndex agent + local LLM + chat loop (starts the server)
 ├── pyproject.toml   # Dependencies (managed by uv)
 └── uv.lock          # Pinned versions
 ```
 
-`demo.db` is created automatically the first time the server starts. It's git-ignored.
+`demo.db` is created next to `server.py` the first time the server starts. It's git-ignored. Name and profession searches are case-insensitive, so `'doctor'` matches `'Doctor'`.
 
 ---
 
@@ -211,7 +220,7 @@ The demo tools run **raw SQL written by the LLM**. That's fine for a local demo 
 
 | Problem | Fix |
 |---|---|
-| `Connection refused` on port 8000 | Start the server first, with `uv run python server.py`. |
+| `Connection refused` on port 8000 | Only in SSE mode: start the server first with `uv run server.py`, or just run `uv run client.py` with no argument. |
 | `Connection refused` on port 11434 | Start Ollama with `ollama serve`, or open the Ollama app. |
 | The agent answers without calling tools | Use a model that supports tools, and keep the system prompt that says *"Always use the tools"*. |
 | `No module named 'mcp.server.fastmcp'` | You're on `mcp` 2.x, where `FastMCP` was renamed to `MCPServer`. This repo already uses the new name. |
