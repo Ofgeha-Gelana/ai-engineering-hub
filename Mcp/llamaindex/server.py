@@ -10,9 +10,9 @@ def init_db():
         conn.execute("""
             CREATE TABLE IF NOT EXISTS people (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
-                name TEXT NOT NULL,
+                name TEXT NOT NULL COLLATE NOCASE,      -- NOCASE: 'doctor' = 'Doctor'
                 age INTEGER,
-                profession TEXT
+                profession TEXT COLLATE NOCASE
             )
         """)                                     # IF NOT EXISTS: safe to run on every start
         conn.commit()
