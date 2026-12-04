@@ -1,9 +1,11 @@
+from pathlib import Path
+
 from fastembed import TextEmbedding
 from qdrant_client import QdrantClient
 from qdrant_client.models import Distance, PointStruct, VectorParams
 
 COLLECTION = "knowledge_base"
-DB_PATH = "./qdrant_data"
+DB_PATH = Path(__file__).parent / "qdrant_data"  # same folder as server.py, whatever the cwd
 MODEL = "BAAI/bge-small-en-v1.5"  # small, fast, 384-dim vectors
 
 DOCUMENTS = [
@@ -20,7 +22,7 @@ def main():
     embedder = TextEmbedding(MODEL)
     vectors = list(embedder.embed(DOCUMENTS))
 
-    client = QdrantClient(path=DB_PATH)
+    client = QdrantClient(path=str(DB_PATH))
 
     if client.collection_exists(COLLECTION):
         client.delete_collection(COLLECTION)
