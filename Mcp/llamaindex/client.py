@@ -1,5 +1,7 @@
 import asyncio
+import shlex
 import sys
+from pathlib import Path
 import warnings
 
 from llama_index.core.agent.workflow import FunctionAgent, ToolCall, ToolCallResult
@@ -25,9 +27,17 @@ SYSTEM_PROMPT = """You are an assistant that manages a people database.
 Use add_data to insert records and read_data to query them. Always use the tools; never invent data."""
 
 
+# Our demo server, launched by the client itself (stdio) so one command starts everything
+DEMO_SERVER = f"{shlex.quote(sys.executable)} {shlex.quote(str(Path(__file__).parent / 'server.py'))} --stdio"
+
+
 # Part 2: connect to ANY MCP server and turn its tools into LlamaIndex tools
-async def get_tools(server_url: str):
-    mcp_client = BasicMCPClient(server_url)
+async def get_tools(server: str):
+    if server.startswith(("http://", "https://")):
+        mcp_client = BasicMCPClient(server)                       # remote/running server (SSE)
+    else:
+        command, *args = shlex.split(server)
+        mcp_client = BasicMCPClient(command, args=args)           # launch it as a subprocess (stdio)
     tool_spec = McpToolSpec(client=mcp_client)
     tools = await tool_spec.to_tool_list_async()   # asks the server: "what tools do you have?"
     for tool in tools:
@@ -50,9 +60,12 @@ async def chat(agent: FunctionAgent, ctx: Context, user_msg: str) -> str:
 
 # Part 4: the chat loop. Context keeps the conversation memory between messages.
 async def main():
-    server_url = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:8000/sse"
-    print(f"Connecting to MCP server at {server_url}")
-    tools = await get_tools(server_url)
+    # No argument: launch the demo server. Otherwise a URL or a command, e.g.
+    #   uv run client.py http://127.0.0.1:8000/sse
+    #   uv run client.py "npx -y @modelcontextprotocol/server-filesystem /tmp"
+    server = sys.argv[1] if len(sys.argv) > 1 else DEMO_SERVER
+    print(f"Connecting to MCP server: {server}")
+    tools = await get_tools(server)
 
     agent = FunctionAgent(tools=tools, llm=llm, system_prompt=SYSTEM_PROMPT)
     ctx = Context(agent)
